@@ -7,10 +7,7 @@ const MAX_ATTENDEES = 12;
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 // DOM elements
-const rsvpButton = document.getElementById('rsvpButton');
-const rsvpForm = document.getElementById('rsvpForm');
 const rsvpFormElement = document.getElementById('rsvpFormElement');
-const cancelButton = document.getElementById('cancelButton');
 const nameInput = document.getElementById('nameInput');
 const submitButton = document.getElementById('submitButton');
 const message = document.getElementById('message');
@@ -118,34 +115,13 @@ function updateRSVPList(confirmed, waitlist) {
     }
 }
 
-// Show RSVP form
-rsvpButton.addEventListener('click', () => {
-    rsvpForm.classList.add('active');
-    nameInput.focus();
-    rsvpButton.style.display = 'none';
-    // If captcha is disabled, enable submit button immediately
-    if (!RECAPTCHA_ENABLED) {
-        submitButton.disabled = false;
-    }
-});
-
-// Hide RSVP form
-cancelButton.addEventListener('click', () => {
-    rsvpForm.classList.remove('active');
-    rsvpFormElement.reset();
-    message.classList.remove('active');
-    rsvpButton.style.display = 'block';
-    rsvpCaptchaVerified = false;
-    submitButton.disabled = RECAPTCHA_ENABLED; // Only disable if captcha is enabled
-    if (RECAPTCHA_ENABLED && typeof grecaptcha !== 'undefined') {
-        grecaptcha.reset();
-    }
-});
+submitButton.disabled = RECAPTCHA_ENABLED;
 
 // Handle form submission
 rsvpFormElement.addEventListener('submit', async (e) => {
     e.preventDefault();
 
+    if (submitButton.disabled) return;
     const name = nameInput.value.trim();
 
     if (!name) {
@@ -168,6 +144,8 @@ rsvpFormElement.addEventListener('submit', async (e) => {
         }
     }
 
+    submitButton.disabled = true;
+    nameInput.readOnly = true;
     try {
         // Get current count
         const { data: existingRSVPs, error: countError } = await client
@@ -193,24 +171,16 @@ rsvpFormElement.addEventListener('submit', async (e) => {
             showMessage(`Thank you, ${name}! You've been added to the waiting list.`, 'success');
         }
 
-        // Refresh RSVP list
+        rsvpFormElement.reset();
         await fetchRSVPs();
-
-        // Reset form and hide after delay
-        setTimeout(() => {
-            rsvpForm.classList.remove('active');
-            rsvpFormElement.reset();
-            message.classList.remove('active');
-            rsvpButton.style.display = 'block';
-            rsvpCaptchaVerified = false;
-            submitButton.disabled = RECAPTCHA_ENABLED; // Only disable if captcha is enabled
-            if (RECAPTCHA_ENABLED && typeof grecaptcha !== 'undefined') {
-                grecaptcha.reset();
-            }
-        }, 2000);
     } catch (error) {
         console.error('Error submitting RSVP:', error);
         showMessage('Failed to submit RSVP. Please try again.', 'error');
+    } finally {
+        nameInput.readOnly = false;
+        submitButton.disabled = RECAPTCHA_ENABLED;
+        rsvpCaptchaVerified = false;
+        if (RECAPTCHA_ENABLED && typeof grecaptcha !== 'undefined') grecaptcha.reset();
     }
 });
 
