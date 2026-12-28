@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Give feedback · Cuddly Couch</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    main { color:#354353; line-height:1.55 }
+    a { color:#426128; font-weight:600 }
+    h1 { margin:1rem 0; line-height:1.2 }
+    p, fieldset { margin-bottom:1rem }
+    fieldset { border:0; min-width:0 }
+    .choices { display:flex; flex-wrap:wrap; gap:.5rem }
+    .choices label { padding:.65rem .85rem; border:1px solid #cad4c4; border-radius:12px; cursor:pointer }
+    .choices label:has(:checked), #notice { background:#eff5e9; color:#344e20 }
+    input { accent-color:#466729 }
+    #notice { padding:1rem; border-radius:10px; margin-top:.75rem }
+    textarea { font-family:inherit; resize:vertical }
+    .trap { position:absolute; left:-10000px }
+    #error { color:#922929 }
+    .submit-button { width:100% }
+  </style>
+  <script defer src="js/feedback.js"></script>
+</head>
+<body>
+<main class="container">
+  <section class="event-card">
+    <a href="./">← Back to Cuddly Couch</a>
+    <div id="intro">
+      <h1>💌 We’d love to hear from you</h1>
+      <p>What felt good? Was there a moment when you felt uncomfortable, or something you’d like us to do differently? Whatever’s on your mind, you’re welcome to share it here.</p>
+      <p>We discuss feedback as a team. If you choose one person, only they’ll receive your message. They’ll share the feedback with the others without your name, contact details or identifying details.</p>
+      <p>You can leave your name and email blank. Keep in mind that someone may still recognise you from what you write.</p>
+    </div>
+    <form id="feedback" method="post" action="about:blank">
+      <fieldset aria-describedby="notice">
+        <legend class="form-label">Who would you like to share your feedback with?</legend>
+        <div class="choices">
+          <label><input required type="radio" name="recipient" value="team"> Entire team</label>
+          <label><input type="radio" name="recipient" value="Elma"> Elma</label>
+          <label><input type="radio" name="recipient" value="Nick"> Nick</label>
+          <label><input type="radio" name="recipient" value="Rajiv"> Rajiv</label>
+        </div>
+        <div id="notice" aria-live="polite">Choose who receives your original message.</div>
+      </fieldset>
+      <label class="form-label" for="name">Your name (optional)</label>
+      <input class="form-input form-group" id="name" name="name" autocomplete="off" maxlength="100">
+      <label class="form-label" for="email">Your email (optional, if you’d like a reply)</label>
+      <input class="form-input form-group" id="email" name="email" type="email" autocomplete="off" maxlength="254">
+      <label class="trap" aria-hidden="true">Leave empty<input name="website" tabindex="-1" autocomplete="off"></label>
+      <label class="form-label" for="body">What would you like to share?</label>
+      <textarea class="form-input form-group" rows="7" id="body" name="message" required maxlength="5000"></textarea>
+      <p role="alert" id="error"></p>
+      <button class="submit-button" disabled>Send feedback</button>
+      <noscript>Please enable JavaScript to send feedback.</noscript>
+    </form>
+    <div id="thanks" hidden tabindex="-1">
+      <h1>Thank you for sharing ❤️</h1>
+      <p>Your feedback has been sent. We appreciate the time and courage it may have taken to share this with us.</p>
+    </div>
+  </section>
+</main>
+</body>
+</html>
