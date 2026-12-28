@@ -9,6 +9,10 @@ async function run(input, slot=true, delivered=true) {
         method:'POST', body:JSON.stringify({message:'My feedback',recipient:'Nick',...input})
     });
     const response = await handle(req, key => key+'@example.org', async (url, init) => {
+        if (url.endsWith('feedback_settings')) return Response.json({
+            FEEDBACK_RATE_SECRET:'test', FEEDBACK_ELMA:'FEEDBACK_ELMA@example.org',
+            FEEDBACK_NICK:'FEEDBACK_NICK@example.org', FEEDBACK_RAJIV:'FEEDBACK_RAJIV@example.org'
+        });
         calls.push(JSON.parse(init.body));
         if (url.endsWith('take_feedback_slot')) return Response.json(slot);
         return delivered ? Response.json({id:'ok'}) : new Response(null,{status:500});

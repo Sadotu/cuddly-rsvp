@@ -22,8 +22,8 @@ form.addEventListener('submit', async event => {
     const fields = form.querySelectorAll('input, textarea');
     fields.forEach(field => field.disabled = true);
     try {
-        const response = await fetch('https://dlgryeefywbqojjhutde.supabase.co/functions/v1/feedback', {
-            method: 'POST', headers: {'Content-Type':'application/json'},
+        const response = await fetch(SUPABASE_URL + '/functions/v1/feedback', {
+            method: 'POST', headers: {'Content-Type':'application/json', Authorization:'Bearer ' + SUPABASE_ANON_KEY},
             body: JSON.stringify(data), signal: AbortSignal.timeout(20000)
         });
         if (response.status === 429) {

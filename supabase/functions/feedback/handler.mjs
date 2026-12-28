@@ -16,7 +16,7 @@ export async function handle(request, env, send) {
     const reply = status => new Response(null, {status, headers:{
         'Access-Control-Allow-Origin': origin, 'Vary':'Origin',
         'Access-Control-Allow-Methods':'POST, OPTIONS',
-        'Access-Control-Allow-Headers':'content-type',
+        'Access-Control-Allow-Headers':'content-type, authorization',
         'Cache-Control':'no-store'
     }});
     if (request.method === 'OPTIONS') return reply(204);
@@ -41,15 +41,24 @@ export async function handle(request, env, send) {
         (recipient !== 'team' && !team.includes(recipient))) return reply(400);
 
     const ip = request.headers.get('cf-connecting-ip');
-    const secret = env('FEEDBACK_RATE_SECRET');
+
     const service = env('SUPABASE_SERVICE_ROLE_KEY');
     const api = env('RESEND_API_KEY');
     const from = env('FEEDBACK_FROM');
     const names = recipient === 'team' ? team : [recipient];
-    const to = names.map(n => env('FEEDBACK_' + n.toUpperCase()));
-    if (!ip || !secret || !service || !api || !from || !to.every(v => v && address.test(v))) return reply(503);
+    if (!ip || !service || !api || !from) return reply(503);
 
     try {
+        const settings = await send(env('SUPABASE_URL') + '/rest/v1/rpc/feedback_settings', {
+            method:'POST', signal:AbortSignal.timeout(3000),
+            headers:{apikey:service, Authorization:'Bearer ' + service, 'Content-Type':'application/json'},
+            body:'{}'
+        });
+        if (!settings.ok) return reply(503);
+        const config = await settings.json();
+        const secret = config.FEEDBACK_RATE_SECRET;
+        const to = names.map(n => config['FEEDBACK_' + n.toUpperCase()]);
+        if (!secret || !to.every(v => v && address.test(v))) return reply(503);
         const slot = await send(env('SUPABASE_URL') + '/rest/v1/rpc/take_feedback_slot', {
             method:'POST', signal:AbortSignal.timeout(4000),
             headers:{apikey:service, Authorization:'Bearer ' + service, 'Content-Type':'application/json'},
