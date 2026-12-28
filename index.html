@@ -26,14 +26,9 @@
                     </div>
                 </div>
             </div>
-            <button class="rsvp-button" id="rsvpButton">RSVP Now</button>
-        </div>
 
-        <!-- RSVP Form -->
-        <div class="rsvp-form-container" id="rsvpForm">
-            <h2 class="form-title">Reserve Your Spot</h2>
 
-            <div class="message" id="message"></div>
+            <div class="message" id="message" role="status"></div>
 
             <form id="rsvpFormElement">
                 <div class="form-group">
@@ -53,8 +48,7 @@
                 </div>
 
                 <div class="button-group">
-                    <button type="submit" class="submit-button" id="submitButton" disabled>Submit RSVP</button>
-                    <button type="button" class="cancel-button" id="cancelButton">Cancel</button>
+                    <button type="submit" class="submit-button" id="submitButton" disabled>Count me in!</button>
                 </div>
             </form>
         </div>
@@ -96,6 +90,6 @@
     <!-- Supabase JS Client -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.7/dist/umd/supabase.js"></script>
     <!-- Application Script -->
-    <script src="js/app.js"></script>
+    <script src="js/app.js?v=2"></script>
 </body>
 </html>
